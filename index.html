@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тренажёр по логике — 9 класс</title>
+<meta name="claude:search" content="Тренажёр по информатике для 9 класса на тему алгебры логики: шпаргалка по операциям НЕ, И, ИЛИ, заполнение таблиц истинности, чтение логических схем, подбор выражения к схеме, быстрый счёт, поиск ошибки в таблице, задачи с числами и перевод высказываний с русского на язык логики. Задания генерируются случайно, ответы проверяются сразу, есть счёт и результат, который можно скопировать для учителя. Светлое оформление в стиле схемотехники.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap&subset=cyrillic" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f7fb,#0e1016);--panel:light-dark(#fff,#171a23);--ink:light-dark(#141824,#eef1f8);--mute:light-dark(#5b6275,#a3abbe);--line:light-dark(#dde1ea,#2a2f3d);--blue:light-dark(#2448ff,#7c93ff);--red:light-dark(#e2334a,#ff6b7d);--ok:light-dark(#0c8a5b,#3fd49a);--hi:light-dark(#e8edff,#1d2440)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:800}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+button{font:700 16px Manrope,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.go{background:var(--blue);border-color:var(--blue);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.mono{font-family:"JetBrains Mono",monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--panel);border-bottom:2px solid var(--line);padding:22px 0}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;align-items:center}
+.top h1{font-size:clamp(28px,4.6vw,46px)}
+.top h1 span{color:var(--blue)}
+.top p{color:var(--mute);max-width:60ch}
+.who{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.who input{font:16px Manrope;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;flex:1 1 180px}
+.score{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.score div{background:var(--hi);border-radius:10px;padding:8px 12px;font-weight:700}
+.score b{color:var(--blue);font-size:20px}
+.hero{border:2px solid var(--line);border-radius:16px;background:var(--bg);padding:8px}
+.hero svg{width:100%;height:auto;display:block}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+nav.tabs a{color:var(--ink);text-decoration:none;border:2px solid var(--line);border-radius:99px;padding:8px 14px;font-weight:700;background:var(--panel)}
+@media(max-width:820px){.top .wrap{grid-template-columns:1fr}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>Тренажёр <span>по логике</span></h1>
+      <p>Информатика, 9 класс. Повтори логические операции, научись без ошибок заполнять таблицы истинности и читать логические схемы. Задания каждый раз новые, ответ проверяется сразу.</p>
+      <div class="who"><input id="sname" placeholder="Фамилия и имя" maxlength="40" autocomplete="off"><input id="sclass" placeholder="Класс" maxlength="6" style="flex:0 1 110px" autocomplete="off"></div>
+      <div class="score"><div>Таблицы: <b id="sc1">0</b></div><div>Схемы: <b id="sc2">0</b></div><div>Выражения: <b id="sc3">0</b></div><div>Задачи 5–9: <b id="sc4">0</b></div><button id="copyres">Скопировать результат для учителя</button></div>
+      <nav class="tabs"><a href="#cheat">1. Шпаргалка</a><a href="#tables">2. Таблицы истинности</a><a href="#circuits">3. Логические схемы</a><a href="#expr">4. Схема → выражение</a><a href="#quick">5. Быстрый счёт</a><a href="#bug">6. Найди ошибку</a><a href="#ones">7. Сколько единиц?</a><a href="#nums">8. Числа и логика</a><a href="#words">9. С русского на язык логики</a></nav>
+    </div>
+    <div class="hero" aria-hidden="true">
+      <svg viewBox="0 0 360 180">
+        <g font-family="JetBrains Mono" font-size="14" font-weight="700" fill="currentColor">
+          <text x="8" y="44">A=1</text><text x="8" y="94">B=0</text><text x="8" y="154">C=1</text>
+        </g>
+        <path d="M50 40H110M50 90H80V60H110M50 150H230" stroke="#2448ff" stroke-width="3" fill="none"/>
+        <path d="M80 90H110V80" stroke="#9aa3b5" stroke-width="3" fill="none"/>
+        <rect x="110" y="30" width="56" height="70" rx="6" fill="none" stroke="currentColor" stroke-width="2.5"/>
+        <text x="138" y="72" text-anchor="middle" font-family="JetBrains Mono" font-size="22" font-weight="700" fill="currentColor">1</text>
+        <path d="M166 65H200V110H230" stroke="#2448ff" stroke-width="3" fill="none"/>
+        <rect x="230" y="95" width="56" height="70" rx="6" fill="none" stroke="currentColor" stroke-width="2.5"/>
+        <text x="258" y="137" text-anchor="middle" font-family="JetBrains Mono" font-size="22" font-weight="700" fill="currentColor">&amp;</text>
+        <path d="M286 130H330" stroke="#2448ff" stroke-width="3"/>
+        <text x="334" y="135" font-family="JetBrains Mono" font-size="14" font-weight="700" fill="#2448ff">F=1</text>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<style>
+.sec{padding:30px 0;border-bottom:2px solid var(--line)}
+.sec h2{font-size:clamp(22px,3.4vw,32px);margin-bottom:6px}
+.lead{color:var(--mute);max-width:72ch;margin:0 0 16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px}
+.card h3{font-size:20px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h3 .mono{color:var(--blue);font-size:16px}
+.card p{margin:6px 0;color:var(--mute);font-size:15px}
+table.tt{border-collapse:collapse;margin:8px 0;font-family:"JetBrains Mono",monospace}
+table.tt th,table.tt td{border:2px solid var(--line);padding:4px 10px;text-align:center;min-width:40px}
+table.tt th{background:var(--hi)}
+.gate svg{width:120px;height:70px;display:block;margin:4px 0}
+.rule{background:var(--hi);border-radius:12px;padding:12px 14px;margin-top:12px}
+.rule ol{margin:6px 0 0;padding-left:22px}
+</style>
+<section class="sec" id="cheat">
+  <div class="wrap">
+    <h2>1. Шпаргалка</h2>
+    <p class="lead">1 — истина, 0 — ложь. Запомни три главные операции, их значки и таблицы. Значок схемы — по ГОСТ (прямоугольник с символом).</p>
+    <div class="grid3" id="cheatcards"></div>
+    <div class="rule"><b>Порядок выполнения операций:</b>
+      <ol><li>сначала то, что в скобках;</li><li>НЕ (¬);</li><li>И (∧);</li><li>ИЛИ (∨).</li></ol>
+      <p style="margin:6px 0 0">Количество строк в таблице истинности = 2<sup>n</sup>, где n — число переменных: 2 переменные → 4 строки, 3 переменные → 8 строк. Наборы записываем по порядку, как двоичные числа: 000, 001, 010, …, 111.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.task{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.task{grid-template-columns:1fr}}
+.levels{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.levels button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.expr{font:700 clamp(20px,3vw,28px) "JetBrains Mono",monospace;background:var(--hi);border-radius:12px;padding:12px 16px;margin:8px 0 12px;overflow-x:auto}
+.ttwrap{overflow-x:auto}
+table.tt td.in{cursor:pointer;background:var(--panel);font-weight:700;min-width:48px;height:40px}
+table.tt td.in:empty::after{content:"?";color:var(--mute)}
+table.tt td.good{background:color-mix(in srgb,var(--ok) 22%,var(--panel))}
+table.tt td.bad{background:color-mix(in srgb,var(--red) 25%,var(--panel))}
+.msg{font-weight:700;min-height:26px;margin-top:8px}
+.msg.ok{color:var(--ok)}.msg.no{color:var(--red)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.help{font-size:15px;color:var(--mute)}
+</style>
+<section class="sec" id="tables">
+  <div class="wrap">
+    <h2>2. Таблицы истинности</h2>
+    <p class="lead">Заполни таблицу: нажимай на клетку, чтобы поставить 0 или 1. Сначала посчитай промежуточные столбцы, потом итоговый F. Нажми «Проверить».</p>
+    <div class="levels" id="lv1">
+      <button data-l="1" class="on">Уровень 1: две переменные</button><button data-l="2">Уровень 2: три переменные</button><button data-l="3">Уровень 3: со скобками и НЕ</button>
+    </div>
+    <div class="task">
+      <div class="card">
+        <div>Выражение:</div>
+        <div class="expr" id="t_expr"></div>
+        <div class="ttwrap"><table class="tt" id="t_table"></table></div>
+        <div class="row"><button class="go" id="t_check">Проверить</button><button id="t_new">Новое задание</button><button id="t_show">Показать ответ</button></div>
+        <div class="msg" id="t_msg"></div>
+      </div>
+      <div class="card">
+        <h3>Как решать</h3>
+        <ol class="help">
+          <li>Посчитай строки: 2<sup>n</sup>. Выпиши все наборы 0 и 1 по порядку.</li>
+          <li>Определи порядок действий: скобки → НЕ → И → ИЛИ.</li>
+          <li>Для каждого действия заполни свой столбец сверху вниз.</li>
+          <li>Последний столбец — значение всего выражения F.</li>
+        </ol>
+        <p class="help"><b>Частая ошибка:</b> выполнить ИЛИ раньше, чем И. В выражении A ∨ B ∧ C сначала считается B ∧ C!</p>
+        <p class="help"><b>Подсказка:</b> И (∧) даёт 1, только если обе части равны 1. ИЛИ (∨) даёт 0, только если обе части равны 0.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.circ{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:6px;overflow-x:auto}
+.circ svg{display:block;width:100%;min-width:420px;height:auto}
+.toggles{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.toggles button{font-family:"JetBrains Mono",monospace;min-width:84px}
+.toggles button.one{background:var(--blue);border-color:var(--blue);color:#fff}
+.answers{display:flex;gap:8px;flex-wrap:wrap}
+.answers button{min-width:70px;font-family:"JetBrains Mono",monospace;font-size:20px}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;font-family:"JetBrains Mono",monospace;font-size:17px;height:auto;padding:8px 14px}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--panel))}
+.opts button.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 18%,var(--panel))}
+</style>
+<section class="sec" id="circuits">
+  <div class="wrap">
+    <h2>3. Логические схемы</h2>
+    <p class="lead">Определи, что будет на выходе F при заданных входах. Иди слева направо: посчитай выход каждого элемента и подпиши его. Потом можешь пощёлкать входы и посмотреть, как бежит сигнал (синий провод = 1).</p>
+    <div class="levels" id="lv2">
+      <button data-l="1" class="on">Уровень 1: два элемента</button><button data-l="2">Уровень 2: три элемента</button><button data-l="3">Уровень 3: со скобками и НЕ</button>
+    </div>
+    <div class="task">
+      <div class="card">
+        <div class="circ" id="c_svg"></div>
+        <p id="c_q" style="font-weight:700;margin:12px 0 8px"></p>
+        <div class="answers"><button data-a="0">F = 0</button><button data-a="1">F = 1</button></div>
+        <div class="msg" id="c_msg"></div>
+        <div class="row"><button id="c_new">Новая схема</button></div>
+      </div>
+      <div class="card">
+        <h3>Проверь себя на схеме</h3>
+        <p>Нажимай на входы, чтобы менять 0 и 1. Синие провода передают 1, серые — 0. Значок <span class="mono">&amp;</span> — И, <span class="mono">1</span> — ИЛИ, кружок на выходе — НЕ.</p>
+        <div class="toggles" id="c_tog"></div>
+        <div class="circ" id="c_play"></div>
+        <p class="help" style="margin-top:8px">Совет: перед ответом выпиши значения на выходе каждого элемента прямо на листочке.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="expr">
+  <div class="wrap">
+    <h2>4. Схема → выражение</h2>
+    <p class="lead">Выбери логическое выражение, которое соответствует схеме. Читай схему справа налево: последний элемент — главная операция.</p>
+    <div class="task">
+      <div class="card"><div class="circ" id="e_svg"></div></div>
+      <div class="card">
+        <div class="opts" id="e_opts"></div>
+        <div class="msg" id="e_msg"></div>
+        <div class="row"><button id="e_new">Новая схема</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<style>
+.big{font:700 clamp(20px,3vw,26px) "JetBrains Mono",monospace}
+.vals{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.vals span{background:var(--hi);border-radius:8px;padding:6px 12px;font:700 18px "JetBrains Mono",monospace}
+.numin{font:700 20px "JetBrains Mono",monospace;width:120px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+table.tt td.pick{cursor:pointer;font-weight:700}
+table.tt td.pick:hover{background:var(--hi)}
+.streak{font-weight:800;color:var(--blue)}
+</style>
+<section class="sec" id="quick">
+  <div class="wrap">
+    <h2>5. Быстрый счёт</h2>
+    <p class="lead">Вычисли значение выражения при заданных значениях переменных. Старайся решать без ошибок подряд: считается серия правильных ответов.</p>
+    <div class="task">
+      <div class="card">
+        <div class="expr" id="q_expr"></div>
+        <div class="vals" id="q_vals"></div>
+        <div class="answers" id="q_ans"><button data-a="0">0</button><button data-a="1">1</button></div>
+        <div class="msg" id="q_msg"></div>
+        <p>Серия без ошибок: <span class="streak" id="q_streak">0</span> · Рекорд: <span class="streak" id="q_best">0</span></p>
+      </div>
+      <div class="card"><h3>Как считать быстро</h3><ol class="help"><li>Подставь 0 и 1 вместо букв.</li><li>Сначала скобки, потом ¬, потом ∧, потом ∨.</li><li>Ищи «короткий путь»: если в ∧ есть 0 — всё равно 0; если в ∨ есть 1 — всё равно 1.</li></ol></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="bug">
+  <div class="wrap">
+    <h2>6. Найди ошибку в таблице</h2>
+    <p class="lead">В столбце F одна клетка заполнена неправильно. Найди её и нажми на неё.</p>
+    <div class="task">
+      <div class="card">
+        <div class="expr" id="b_expr"></div>
+        <div class="ttwrap"><table class="tt" id="b_table"></table></div>
+        <div class="msg" id="b_msg"></div>
+        <div class="row"><button id="b_new">Новая таблица</button></div>
+      </div>
+      <div class="card"><h3>Подсказка</h3><p class="help">Проверяй строки по очереди: подставь значения и посчитай F сам. Сравни с тем, что написано в таблице.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="ones">
+  <div class="wrap">
+    <h2>7. Сколько единиц?</h2>
+    <p class="lead">Сколько строк таблицы истинности, в которых выражение равно 1? Можно набросать таблицу на листочке.</p>
+    <div class="task">
+      <div class="card">
+        <div class="expr" id="o_expr"></div>
+        <div class="row"><input class="numin" id="o_in" type="number" min="0" max="8" inputmode="numeric" aria-label="Количество строк, где F = 1"><button class="go" id="o_check">Проверить</button><button id="o_new">Новое выражение</button></div>
+        <div class="msg" id="o_msg"></div>
+      </div>
+      <div class="card"><h3>Подсказка</h3><p class="help">Для двух переменных строк 4, для трёх — 8. Посчитай F в каждой строке и сложи единицы. Например, у A ∧ B единица только одна, а у A ∨ B — три.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="nums">
+  <div class="wrap">
+    <h2>8. Числа и логика</h2>
+    <p class="lead">Высказывания бывают и про числа. Найди нужное целое число x, при котором выражение истинно. Такие задачи часто встречаются в экзаменах.</p>
+    <div class="task">
+      <div class="card">
+        <div class="big" id="n_q"></div>
+        <div class="row"><input class="numin" id="n_in" type="number" inputmode="numeric" aria-label="Ответ"><button class="go" id="n_check">Проверить</button><button id="n_new">Новая задача</button></div>
+        <div class="msg" id="n_msg"></div>
+      </div>
+      <div class="card"><h3>Как решать</h3><ol class="help"><li>Раскрой ¬: ¬(x &gt; 5) значит x ≤ 5.</li><li>∧ — должны выполняться оба условия: ищи пересечение.</li><li>∨ — хватит одного условия.</li><li>Проверь ответ: подставь число в выражение.</li></ol></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="words">
+  <div class="wrap">
+    <h2>9. С русского на язык логики</h2>
+    <p class="lead">Переведи сложное высказывание в логическое выражение. Слова-подсказки: «и», «но», «а» → ∧; «или» → ∨; «не», «неверно, что» → ¬.</p>
+    <div class="task">
+      <div class="card">
+        <div class="vals" id="w_vars"></div>
+        <p class="big" id="w_q" style="font-family:Manrope;font-size:22px"></p>
+        <div class="opts" id="w_opts"></div>
+        <div class="msg" id="w_msg"></div>
+        <div class="row"><button id="w_new">Новое высказывание</button></div>
+      </div>
+      <div class="card"><h3>Примеры</h3><p class="help">«Идёт дождь, но я не взял зонт» → A ∧ ¬B<br>«Неверно, что я сдал СОР и СОЧ» → ¬(A ∧ B)<br>«Не идёт дождь или я взял зонт» → ¬A ∨ B</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap" style="padding:20px 18px;color:var(--mute);font-size:14px">Результат сохраняется только в этом браузере. Чтобы показать его учителю, нажми «Скопировать результат для учителя» и отправь текст.</footer>
+
+<style>
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;transition:.3s;z-index:50;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<div class="toast" id="toast" aria-live="polite"></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const rnd = n => Math.floor(Math.random()*n);
+const pick = a => a[rnd(a.length)];
+const SYM = {AND:'∧', OR:'∨', NOT:'¬'};
+const PREC = {OR:1, AND:2, NOT:3, VAR:4};
+
+/* ---------- state ---------- */
+let st = {sc1:0, sc2:0, sc3:0, name:'', cls:''};
+try { const s = JSON.parse(localStorage.getItem('logic9') || 'null'); if (s) st = Object.assign(st, s); } catch(e) {}
+const keep = () => { try { localStorage.setItem('logic9', JSON.stringify(st)); } catch(e) {} };
+function paint(){ $('sc1').textContent = st.sc1; $('sc2').textContent = st.sc2; $('sc3').textContent = st.sc3; $('sc4').textContent = st.sc4 || 0; }
+$('sname').value = st.name; $('sclass').value = st.cls;
+$('sname').addEventListener('input', e => { st.name = e.target.value; keep(); });
+$('sclass').addEventListener('input', e => { st.cls = e.target.value; keep(); });
+function toast(t){ $('toast').textContent = t; $('toast').classList.add('on'); setTimeout(() => $('toast').classList.remove('on'), 2200); }
+$('copyres').addEventListener('click', async () => {
+  const txt = `Тренажёр по логике (9 класс)\nУченик: ${st.name || '—'}, ${st.cls || ''}\nТаблицы истинности: ${st.sc1}\nЛогические схемы: ${st.sc2}\nСхема → выражение: ${st.sc3}\nЗадачи 5–9: ${st.sc4 || 0}\nРекорд серии: ${st.best || 0}\nДата: ${new Date().toLocaleDateString('ru-RU')}`;
+  try { await navigator.clipboard.writeText(txt); toast('Результат скопирован! Отправь его учителю.'); } catch(e) { toast('Не удалось скопировать: перепиши счёт вручную.'); }
+});
+
+/* ---------- expressions ---------- */
+const V = n => ({op:'VAR', n});
+const N = (op, ...k) => ({op, k});
+function ev(e, env){ if (e.op === 'VAR') return env[e.n]; if (e.op === 'NOT') return 1 - ev(e.k[0], env); const a = ev(e.k[0], env), b = ev(e.k[1], env); return e.op === 'AND' ? a & b : a | b; }
+function str(e, parent = 0){
+  if (e.op === 'VAR') return e.n;
+  if (e.op === 'NOT') { const s = str(e.k[0], 3); return '¬' + s; }
+  const p = PREC[e.op];
+  const s = str(e.k[0], p) + ' ' + SYM[e.op] + ' ' + str(e.k[1], p + 0.5);
+  return p < parent ? '(' + s + ')' : s;
+}
+function vars(e, set = new Set()){ if (e.op === 'VAR') set.add(e.n); else e.k.forEach(k => vars(k, set)); return set; }
+function steps(e, out = []){ if (e.op === 'VAR') return out; e.k.forEach(k => steps(k, out)); if (!out.some(x => str(x) === str(e))) out.push(e); return out; }
+function gen(level){
+  const ops = ['AND', 'OR'];
+  if (level === 1) { const a = N(pick(ops), V('A'), V('B')); return Math.random() < .5 ? a : N(pick(ops), Math.random() < .5 ? N('NOT', V('A')) : V('A'), V('B')); }
+  if (level === 2) { const inner = N(pick(ops), V('A'), V('B')); return Math.random() < .5 ? N(pick(ops), inner, V('C')) : N(pick(ops), V('A'), N(pick(ops), V('B'), V('C'))); }
+  const t = rnd(6);
+  if (t === 3) return N(pick(ops), N('NOT', V('A')), N(pick(ops), V('B'), N('NOT', V('C'))));
+  if (t === 4) return N(pick(ops), N(pick(ops), V('A'), V('B')), N('NOT', N(pick(ops), V('A'), V('C'))));
+  if (t === 5) return N('NOT', N(pick(ops), N('NOT', V('A')), V('B')));
+  if (t === 0) return N(pick(ops), N('NOT', N(pick(ops), V('A'), V('B'))), V('C'));
+  if (t === 1) return N(pick(ops), N(pick(ops), V('A'), N('NOT', V('B'))), N(pick(ops), V('B'), V('C')));
+  return N('NOT', N(pick(ops), V('A'), N(pick(ops), V('B'), V('C'))));
+}
+function envs(vs){ const n = vs.length, rows = []; for (let i = 0; i < 2**n; i++) { const env = {}; vs.forEach((v, j) => env[v] = (i >> (n-1-j)) & 1); rows.push(env); } return rows; }
+
+/* ---------- cheat sheet ---------- */
+function gateSvg(op, w = 120, h = 70){
+  const lbl = op === 'AND' ? '&amp;' : '1';
+  const ins = op === 'NOT' ? '<path d="M0 35H40"/>' : '<path d="M0 22H40M0 48H40"/>';
+  const outx = op === 'NOT' ? 88 : 80;
+  return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><g stroke="currentColor" stroke-width="2.5" fill="none">${ins}<rect x="40" y="6" width="40" height="58" rx="4"/>${op === 'NOT' ? '<circle cx="84" cy="35" r="4"/>' : ''}<path d="M${outx} 35H120"/></g><text x="60" y="42" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="20" fill="currentColor">${lbl}</text></svg>`;
+}
+const CHEAT = [
+ {op:'NOT', t:'НЕ (отрицание)', s:'¬A', d:'Меняет значение на противоположное: 1 → 0, 0 → 1.', rows:[[0,1],[1,0]], head:['A','¬A']},
+ {op:'AND', t:'И (конъюнкция)', s:'A ∧ B', d:'Истина, только если ОБА высказывания истинны. Похоже на умножение.', rows:[[0,0,0],[0,1,0],[1,0,0],[1,1,1]], head:['A','B','A ∧ B']},
+ {op:'OR', t:'ИЛИ (дизъюнкция)', s:'A ∨ B', d:'Истина, если ХОТЯ БЫ ОДНО высказывание истинно. Ложь, только если оба ложны.', rows:[[0,0,0],[0,1,1],[1,0,1],[1,1,1]], head:['A','B','A ∨ B']}];
+$('cheatcards').innerHTML = CHEAT.map(c => `<div class="card"><h3>${c.t}<span class="mono">${c.s}</span></h3><p>${c.d}</p><div class="gate">${gateSvg(c.op)}</div>
+  <table class="tt"><tr>${c.head.map(h => `<th>${h}</th>`).join('')}</tr>${c.rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`).join('');
+
+/* ---------- truth tables ---------- */
+let tLevel = 1, tE = null, tCols = [], tRows = [], tVars = [], tDone = false;
+function newTable(){
+  tE = gen(tLevel); tVars = [...vars(tE)].sort(); tRows = envs(tVars); tCols = steps(tE); tDone = false;
+  $('t_expr').textContent = 'F = ' + str(tE);
+  $('t_table').innerHTML = `<tr>${tVars.map(v => `<th>${v}</th>`).join('')}${tCols.map((c, i) => `<th>${i === tCols.length - 1 ? 'F' : str(c)}</th>`).join('')}</tr>` +
+    tRows.map((env, r) => `<tr>${tVars.map(v => `<td>${env[v]}</td>`).join('')}${tCols.map((c, i) => `<td class="in" data-r="${r}" data-c="${i}" tabindex="0" role="button" aria-label="строка ${r+1}, столбец ${i === tCols.length-1 ? 'F' : str(c)}"></td>`).join('')}</tr>`).join('');
+  $('t_msg').textContent = ''; $('t_msg').className = 'msg';
+}
+function cycle(td){ td.classList.remove('good', 'bad'); td.textContent = td.textContent === '' ? '0' : td.textContent === '0' ? '1' : ''; }
+$('t_table').addEventListener('click', e => { const td = e.target.closest('td.in'); if (td) cycle(td); });
+$('t_table').addEventListener('keydown', e => { const td = e.target.closest('td.in'); if (!td) return; if (e.key === '0' || e.key === '1') { td.textContent = e.key; td.classList.remove('good','bad'); } if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cycle(td); } });
+$('t_check').addEventListener('click', () => {
+  let bad = 0, empty = 0;
+  document.querySelectorAll('#t_table td.in').forEach(td => {
+    const want = ev(tCols[+td.dataset.c], tRows[+td.dataset.r]);
+    if (td.textContent === '') { empty++; td.classList.remove('good','bad'); return; }
+    const ok = +td.textContent === want; if (!ok) bad++;
+    td.classList.toggle('good', ok); td.classList.toggle('bad', !ok);
+  });
+  const m = $('t_msg');
+  if (empty) { m.textContent = `Заполни все клетки (осталось ${empty}).`; m.className = 'msg no'; return; }
+  if (bad) { m.textContent = `Ошибок: ${bad}. Красные клетки пересчитай: проверь порядок действий.`; m.className = 'msg no'; return; }
+  m.textContent = 'Всё верно! Отличная работа.'; m.className = 'msg ok';
+  if (!tDone) { tDone = true; st.sc1++; keep(); paint(); toast('+1 к таблицам истинности!'); }
+});
+$('t_new').addEventListener('click', newTable);
+$('t_show').addEventListener('click', () => { tDone = true; document.querySelectorAll('#t_table td.in').forEach(td => { td.textContent = ev(tCols[+td.dataset.c], tRows[+td.dataset.r]); td.classList.remove('good','bad'); }); $('t_msg').textContent = 'Это правильный ответ. Разбери его и попробуй новое задание.'; $('t_msg').className = 'msg'; });
+$('lv1').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tLevel = +b.dataset.l; document.querySelectorAll('#lv1 button').forEach(x => x.classList.toggle('on', x === b)); newTable(); });
+
+/* ---------- circuit drawing ---------- */
+function layout(e){
+  let leaf = 0; const nodes = [];
+  function walk(n){
+    if (n.op === 'VAR') { const y = leaf++; const o = {n, depth:0, y}; nodes.push(o); return o; }
+    const kids = n.k.map(walk);
+    const o = {n, kids, depth: Math.max(...kids.map(k => k.depth)) + 1, y: kids.reduce((s, k) => s + k.y, 0) / kids.length};
+    nodes.push(o); return o;
+  }
+  const root = walk(e); return {root, nodes, leaves: leaf};
+}
+function drawCircuit(e, env, showVals){
+  const L = layout(e), W = 120 + L.root.depth * 140 + 80, H = Math.max(160, L.leaves * 64 + 30);
+  const X = d => d === 0 ? 50 : 70 + d * 140, Y = y => 30 + y * 64;
+  const col = v => v ? 'var(--blue)' : '#9aa3b5';
+  let w = '', g = '';
+  function out(o){ return {x: o.depth === 0 ? X(0) : X(o.depth) + 50 + (o.n.op === 'NOT' ? 8 : 0), y: Y(o.y)}; }
+  L.nodes.forEach(o => {
+    const val = ev(o.n, env);
+    if (o.depth === 0) { g += `<text x="8" y="${Y(o.y) + 5}" font-family="JetBrains Mono" font-weight="700" font-size="15" fill="currentColor">${o.n.n}${showVals ? '=' + env[o.n.n] : ''}</text>`; return; }
+    const x = X(o.depth), cy = Y(o.y), h = o.kids.length > 1 ? 70 : 50;
+    o.kids.forEach((k, i) => {
+      const p = out(k), iy = o.kids.length > 1 ? cy - 18 + i * 36 : cy, mx = x - 20;
+      w += `<path d="M${p.x} ${p.y}H${mx}V${iy}H${x}" stroke="${showVals ? col(ev(k.n, env)) : 'currentColor'}" stroke-width="3" fill="none"/>`;
+    });
+    g += `<rect x="${x}" y="${cy - h/2}" width="50" height="${h}" rx="5" fill="var(--panel)" stroke="currentColor" stroke-width="2.5"/>`;
+    g += `<text x="${x + 25}" y="${cy + 7}" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="20" fill="currentColor">${o.n.op === 'AND' ? '&amp;' : '1'}</text>`;
+    if (o.n.op === 'NOT') g += `<circle cx="${x + 54}" cy="${cy}" r="4" fill="var(--panel)" stroke="currentColor" stroke-width="2.5"/>`;
+    if (showVals && o !== L.root) g += `<text x="${x + 62}" y="${cy - 8}" font-family="JetBrains Mono" font-size="13" font-weight="700" fill="${col(val)}">${val}</text>`;
+  });
+  const p = out(L.root), fv = ev(e, env);
+  w += `<path d="M${p.x} ${p.y}H${p.x + 40}" stroke="${showVals ? col(fv) : 'currentColor'}" stroke-width="3"/>`;
+  g += `<text x="${p.x + 46}" y="${p.y + 5}" font-family="JetBrains Mono" font-weight="700" font-size="16" fill="${showVals ? col(fv) : 'currentColor'}">F${showVals ? '=' + fv : ''}</text>`;
+  return `<svg viewBox="0 0 ${p.x + 90} ${H}" role="img" aria-label="Логическая схема для выражения ${str(e)}" style="color:var(--ink)">${w}${g}</svg>`;
+}
+
+/* ---------- circuits task ---------- */
+let cLevel = 1, cE = null, cEnv = {}, cPlay = {}, cDone = false;
+function newCirc(){
+  cE = gen(cLevel); const vs = [...vars(cE)].sort();
+  cEnv = {}; vs.forEach(v => cEnv[v] = rnd(2)); cPlay = {}; vs.forEach(v => cPlay[v] = 0); cDone = false;
+  $('c_svg').innerHTML = drawCircuit(cE, cEnv, false);
+  $('c_q').textContent = 'Какой будет выход при ' + vs.map(v => `${v} = ${cEnv[v]}`).join(', ') + '?';
+  $('c_msg').textContent = ''; $('c_msg').className = 'msg';
+  drawPlay();
+}
+function drawPlay(){
+  const vs = [...vars(cE)].sort();
+  $('c_tog').innerHTML = vs.map(v => `<button data-v="${v}" class="${cPlay[v] ? 'one' : ''}">${v} = ${cPlay[v]}</button>`).join('');
+  $('c_play').innerHTML = drawCircuit(cE, cPlay, true);
+}
+$('c_tog').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cPlay[b.dataset.v] ^= 1; drawPlay(); });
+document.querySelector('#circuits .answers').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const want = ev(cE, cEnv), m = $('c_msg');
+  if (+b.dataset.a === want) { m.textContent = 'Верно! F = ' + want + '. Выражение схемы: F = ' + str(cE); m.className = 'msg ok'; if (!cDone) { cDone = true; st.sc2++; keep(); paint(); toast('+1 к логическим схемам!'); } }
+  else { m.textContent = 'Неверно. Посчитай выход каждого элемента слева направо. Можно проверить себя на схеме справа, выставив те же входы.'; m.className = 'msg no'; }
+});
+$('c_new').addEventListener('click', newCirc);
+$('lv2').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cLevel = +b.dataset.l; document.querySelectorAll('#lv2 button').forEach(x => x.classList.toggle('on', x === b)); newCirc(); });
+
+/* ---------- circuit → expression ---------- */
+let eE = null, eDone = false;
+function mutate(e){
+  const c = JSON.parse(JSON.stringify(e)), all = [];
+  (function walk(n){ if (n.op !== 'VAR') { all.push(n); n.k.forEach(walk); } })(c);
+  const t = rnd(3), bin = all.filter(n => n.op !== 'NOT');
+  if (t === 0 && bin.length) { const n = pick(bin); n.op = n.op === 'AND' ? 'OR' : 'AND'; }
+  else if (t === 1) { const nots = all.filter(n => n.op === 'NOT'); if (nots.length) { const n = nots[0]; Object.assign(n, n.k[0]); } else return N('NOT', c); }
+  else { const vs = ['A','B','C'], leaves = []; (function w(n){ if (n.op === 'VAR') leaves.push(n); else n.k.forEach(w); })(c); const l = pick(leaves); l.n = pick(vs.filter(v => v !== l.n && (vars(e).has(v) || v !== 'C'))); }
+  return c;
+}
+function newExpr(){
+  eE = gen(1 + rnd(3)); eDone = false;
+  $('e_svg').innerHTML = drawCircuit(eE, {}, false);
+  const right = str(eE), set = new Set([right]); let guard = 0;
+  const tt = x => envs(['A','B','C']).map(en => ev(x, en)).join('');
+  const seen = new Set([tt(eE)]);
+  while (set.size < 4 && guard++ < 200) { const m = mutate(eE), k = tt(m); if (!seen.has(k) && !set.has(str(m)) && !/([ABC]) [∧∨] \1\b/.test(str(m))) { seen.add(k); set.add(str(m)); } }
+  const opts = [...set].sort(() => Math.random() - .5);
+  $('e_opts').innerHTML = opts.map(o => `<button data-ok="${o === right ? 1 : 0}">F = ${o}</button>`).join('');
+  $('e_msg').textContent = ''; $('e_msg').className = 'msg';
+}
+$('e_opts').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#e_opts button').forEach(x => x.classList.remove('right','wrong'));
+  if (b.dataset.ok === '1') { b.classList.add('right'); $('e_msg').textContent = 'Верно! Ты правильно прочитал схему.'; $('e_msg').className = 'msg ok'; if (!eDone) { eDone = true; st.sc3++; keep(); paint(); toast('+1 к выражениям!'); } }
+  else { b.classList.add('wrong'); $('e_msg').textContent = 'Не то. Посмотри на последний элемент: это главная операция выражения. Потом разбери, что приходит на его входы.'; $('e_msg').className = 'msg no'; }
+});
+$('e_new').addEventListener('click', newExpr);
+
+
+/* ---------- 5. quick ---------- */
+function bump(){ st.sc4 = (st.sc4 || 0) + 1; keep(); paint(); }
+let qE, qEnv, qStreak = 0;
+function newQuick(){ qE = gen(1 + rnd(3)); const vs = [...vars(qE)].sort(); qEnv = {}; vs.forEach(v => qEnv[v] = rnd(2)); $('q_expr').textContent = 'F = ' + str(qE); $('q_vals').innerHTML = vs.map(v => `<span>${v} = ${qEnv[v]}</span>`).join(''); }
+$('q_ans').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const want = ev(qE, qEnv), m = $('q_msg');
+  if (+b.dataset.a === want) { qStreak++; st.best = Math.max(st.best || 0, qStreak); bump(); m.textContent = 'Верно!'; m.className = 'msg ok'; if (qStreak % 5 === 0) toast('Серия из ' + qStreak + ' правильных ответов!'); }
+  else { qStreak = 0; m.textContent = 'Неверно: F = ' + want + '. Попробуй следующее.'; m.className = 'msg no'; }
+  $('q_streak').textContent = qStreak; $('q_best').textContent = st.best || 0; newQuick(); });
+
+/* ---------- 6. bug ---------- */
+let bE, bRows, bWrong, bDone;
+function newBug(){ bE = gen(1 + rnd(2)); const vs = [...vars(bE)].sort(); bRows = envs(vs); bWrong = rnd(bRows.length); bDone = false;
+  $('b_expr').textContent = 'F = ' + str(bE);
+  $('b_table').innerHTML = `<tr>${vs.map(v => `<th>${v}</th>`).join('')}<th>F</th></tr>` + bRows.map((env, r) => `<tr>${vs.map(v => `<td>${env[v]}</td>`).join('')}<td class="pick" data-r="${r}" tabindex="0" role="button">${r === bWrong ? 1 - ev(bE, env) : ev(bE, env)}</td></tr>`).join('');
+  $('b_msg').textContent = ''; $('b_msg').className = 'msg'; }
+function bugPick(td){ const r = +td.dataset.r, m = $('b_msg');
+  if (r === bWrong) { td.classList.add('good'); td.textContent = ev(bE, bRows[r]); m.textContent = 'Нашёл! В этой строке должно быть ' + ev(bE, bRows[r]) + '.'; m.className = 'msg ok'; if (!bDone) { bDone = true; bump(); } }
+  else { td.classList.add('bad'); m.textContent = 'Эта клетка правильная. Ищи дальше.'; m.className = 'msg no'; } }
+$('b_table').addEventListener('click', e => { const td = e.target.closest('td.pick'); if (td) bugPick(td); });
+$('b_table').addEventListener('keydown', e => { const td = e.target.closest('td.pick'); if (td && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); bugPick(td); } });
+$('b_new').addEventListener('click', newBug);
+
+/* ---------- 7. ones ---------- */
+let oE, oDone;
+function newOnes(){ oE = gen(1 + rnd(3)); oDone = false; $('o_expr').textContent = 'F = ' + str(oE); $('o_in').value = ''; $('o_msg').textContent = ''; $('o_msg').className = 'msg'; }
+$('o_check').addEventListener('click', () => { const vs = [...vars(oE)].sort(), want = envs(vs).filter(en => ev(oE, en)).length, m = $('o_msg');
+  if ($('o_in').value === '') { m.textContent = 'Впиши число.'; m.className = 'msg no'; return; }
+  if (+$('o_in').value === want) { m.textContent = `Верно! Строк с F = 1: ${want} из ${2**vs.length}.`; m.className = 'msg ok'; if (!oDone) { oDone = true; bump(); } }
+  else { m.textContent = 'Неверно. Построй таблицу из ' + 2**vs.length + ' строк и посчитай единицы.'; m.className = 'msg no'; } });
+$('o_new').addEventListener('click', newOnes);
+
+/* ---------- 8. numbers ---------- */
+let nQ, nDone;
+function newNum(){ const a = 2 + rnd(15), b = a + 3 + rnd(12), t = rnd(5); nDone = false;
+  const Q = [
+    {q:`Наименьшее целое x, для которого истинно: (x > ${a}) ∧ ¬(x > ${b})`, ans:a + 1, f:x => x > a && !(x > b)},
+    {q:`Наибольшее целое x, для которого истинно: (x > ${a}) ∧ ¬(x > ${b})`, ans:b, f:x => x > a && !(x > b)},
+    {q:`Наименьшее целое x, для которого истинно: ¬(x < ${a}) ∧ (x < ${b})`, ans:a, f:x => !(x < a) && x < b},
+    {q:`Наибольшее целое x, для которого ЛОЖНО: (x > ${b}) ∨ (x < ${a})`, ans:b, f:x => !(x > b || x < a)},
+    {q:`Сколько целых x, для которых истинно: (x ≥ ${a}) ∧ (x ≤ ${b})?`, ans:b - a + 1, f:null}][t];
+  nQ = Q; $('n_q').textContent = Q.q; $('n_in').value = ''; $('n_msg').textContent = ''; $('n_msg').className = 'msg'; }
+$('n_check').addEventListener('click', () => { const m = $('n_msg'), v = $('n_in').value;
+  if (v === '') { m.textContent = 'Впиши число.'; m.className = 'msg no'; return; }
+  if (+v === nQ.ans) { m.textContent = 'Верно!'; m.className = 'msg ok'; if (!nDone) { nDone = true; bump(); } }
+  else { m.textContent = nQ.f ? `Неверно. При x = ${v} выражение ${nQ.f(+v) ? 'истинно, но это не крайнее значение' : 'ложно'}. Раскрой ¬ и найди пересечение условий.` : 'Неверно. Посчитай числа от начала до конца отрезка, включая оба края.'; m.className = 'msg no'; } });
+$('n_new').addEventListener('click', newNum);
+
+/* ---------- 9. words ---------- */
+const CTX = [
+  ['идёт дождь','не идёт дождь','я взял зонт','я не взял зонт'],
+  ['сегодня контрольная','сегодня нет контрольной','я выучил тему','я не выучил тему'],
+  ['ученик сдал СОР','ученик не сдал СОР','ученик сдал СОЧ','ученик не сдал СОЧ'],
+  ['число делится на 2','число не делится на 2','число делится на 3','число не делится на 3'],
+  ['компьютер включён','компьютер выключен','интернет работает','интернет не работает'],
+  ['на улице мороз','на улице нет мороза','мы идём на каток','мы не идём на каток']];
+const TPL = [
+  [(a,na,b,nb) => `${a} и ${b}`, 'A ∧ B'],
+  [(a,na,b,nb) => `${a} или ${b}`, 'A ∨ B'],
+  [(a,na,b,nb) => `${a}, но ${nb}`, 'A ∧ ¬B'],
+  [(a,na,b,nb) => `${na} или ${b}`, '¬A ∨ B'],
+  [(a,na,b,nb) => `Неверно, что ${a} и ${b}`, '¬(A ∧ B)'],
+  [(a,na,b,nb) => `${na} и ${nb}`, '¬A ∧ ¬B'],
+  [(a,na,b,nb) => `Неверно, что ${a} или ${b}`, '¬(A ∨ B)'],
+  [(a,na,b,nb) => `${na}, а ${b}`, '¬A ∧ B']];
+const ALL = ['A ∧ B','A ∨ B','A ∧ ¬B','¬A ∨ B','¬(A ∧ B)','¬A ∧ ¬B','¬(A ∨ B)','¬A ∧ B','A ∨ ¬B','¬A ∨ ¬B'];
+const VEC = {'A ∧ B':'0001','A ∨ B':'0111','A ∧ ¬B':'0010','¬A ∨ B':'1101','¬(A ∧ B)':'1110','¬A ∧ ¬B':'1000','¬(A ∨ B)':'1000','¬A ∧ B':'0100','A ∨ ¬B':'1011','¬A ∨ ¬B':'1110'};
+let wDone;
+function newWord(){ const c = pick(CTX), t = pick(TPL); wDone = false;
+  const cap = x => x[0].toUpperCase() + x.slice(1);
+  $('w_vars').innerHTML = `<span>A: «${c[0]}»</span><span>B: «${c[2]}»</span>`;
+  $('w_q').textContent = '«' + cap(t[0](c[0], c[1], c[2], c[3])) + '»';
+  const opts = new Set([t[1]]), used = new Set([VEC[t[1]]]); while (opts.size < 4) { const o = pick(ALL); if (!used.has(VEC[o])) { used.add(VEC[o]); opts.add(o); } }
+  $('w_opts').innerHTML = [...opts].sort(() => Math.random() - .5).map(o => `<button data-ok="${o === t[1] ? 1 : 0}">${o}</button>`).join('');
+  $('w_msg').textContent = ''; $('w_msg').className = 'msg'; }
+$('w_opts').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#w_opts button').forEach(x => x.classList.remove('right','wrong'));
+  if (b.dataset.ok === '1') { b.classList.add('right'); $('w_msg').textContent = 'Верно!'; $('w_msg').className = 'msg ok'; if (!wDone) { wDone = true; bump(); } }
+  else { b.classList.add('wrong'); $('w_msg').textContent = 'Не то. Найди слова «и», «или», «не» и переведи их по очереди.'; $('w_msg').className = 'msg no'; } });
+$('w_new').addEventListener('click', newWord);
+
+/* ---------- start ---------- */
+paint(); newTable(); newCirc(); newExpr(); newQuick(); newBug(); newOnes(); newNum(); newWord(); $('q_best').textContent = st.best || 0;
+}
+</script>
+</body>
+</html>
